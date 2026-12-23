@@ -92,7 +92,7 @@ article p.a-rata{text-align:justify}
       judul: 'Arsip Khutbah', satuan: 'khutbah',
       cari: 'Cari judul atau isi', cariAria: 'Cari khutbah',
       kosong: 'Tidak ada khutbah yang cocok. Coba kata kunci lain.',
-      kembali: 'Kembali ke daftar', belumJawa: '', bahasa: 'Bahasa',
+      kembali: 'Kembali ke daftar', belumJawa: '', belumIndo: 'Naskah bahasa Indonesia belum ada, jadi ditampilkan dalam bahasa Jawa.', bahasa: 'Bahasa',
       gagal: 'Data khutbah gagal dimuat. Pastikan file khutbah.json ada di folder yang sama dengan index.html, dan halaman dibuka lewat GitHub Pages (bukan langsung dari file).',
       bulan: ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember']
     },
@@ -102,6 +102,7 @@ article p.a-rata{text-align:justify}
       kosong: 'Ora ana khutbah sing cocog. Coba tembung liyane.',
       kembali: 'Bali menyang dhaptar',
       belumJawa: 'Naskah basa Jawa durung ana, mula ditampilake basa Indonesia.',
+      belumIndo: 'Naskah basa Indonesia durung ana, mula ditampilake basa Jawa.',
       bahasa: 'Basa',
       gagal: 'Data khutbah ora bisa dimuat. Priksa manawa file khutbah.json ana ing folder sing padha karo index.html, lan kaca iki dibukak liwat GitHub Pages (dudu langsung saka file).',
       bulan: ['Januari','Pébruari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','Nopember','Desember']
@@ -120,7 +121,10 @@ article p.a-rata{text-align:justify}
     route(true);
   }
   // Pakai versi Jawa kalau ada dan bahasa Jawa dipilih, kalau tidak pakai Indonesia
-  function pilih(k, f){ return (lang === 'jw' && k[f + '_jw']) ? k[f + '_jw'] : k[f]; }
+  function pilih(k, f){
+    var jw = k[f + '_jw'], id = k[f];
+    return lang === 'jw' ? (jw || id || '') : (id || jw || '');
+  }
 
   function tgl(s){
     var p = String(s||'').split('-');
@@ -225,7 +229,8 @@ article p.a-rata{text-align:justify}
     var k = data.filter(function(x){ return x.id === id; })[0];
     if(!k){ location.hash = ''; return; }
     var judul = pilih(k, 'judul');
-    var catatan = (lang === 'jw' && !k.isi_jw) ? '<p class="catatan">' + esc(L().belumJawa) + '</p>' : '';
+    var pesan = (lang === 'jw' && !k.isi_jw) ? L().belumJawa : ((lang === 'id' && !k.isi) ? L().belumIndo : '');
+    var catatan = pesan ? '<p class="catatan">' + esc(pesan) + '</p>' : '';
     app.innerHTML = saklar() + '<a class="back" href="#">' + esc(L().kembali) + '</a>' +
       '<article><h1>' + esc(judul) + '</h1>' +
       '<div class="meta">' + esc(tgl(k.tanggal)) + (k.tempat ? ', ' + esc(k.tempat) : '') + (k.tema ? ', ' + esc(k.tema) : '') + '</div>' +

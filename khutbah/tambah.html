@@ -101,7 +101,7 @@ a.btn2{text-align:center;text-decoration:none;font-size:1rem}
     <button type="button" data-l="id" aria-pressed="true">Indonesia</button>
     <button type="button" data-l="jw" aria-pressed="false">Jawa</button>
   </div>
-  <p class="hint">Judul dan naskah di bawah mengikuti bahasa yang dipilih. Versi Indonesia wajib, versi Jawa boleh dikosongkan.</p>
+  <p class="hint">Judul dan naskah di bawah mengikuti bahasa yang dipilih. Isi minimal satu bahasa, bahasa lainnya boleh dikosongkan.</p>
 
   <label for="judul" id="lblJudul">Judul (Indonesia)</label>
   <input id="judul" type="text" autocomplete="off">
@@ -351,7 +351,7 @@ a.btn2{text-align:center;text-decoration:none;font-size:1rem}
   function kosongkanBahasa(){ vals = {id:{judul:'',isi:''}, jw:{judul:'',isi:''}}; bahasa = 'id'; tampilBahasa(); }
   function isiBahasa(k){
     vals = {id:{judul:k.judul||'', isi:k.isi||''}, jw:{judul:k.judul_jw||'', isi:k.isi_jw||''}};
-    bahasa = 'id'; tampilBahasa();
+    bahasa = (k.judul || !k.judul_jw) ? 'id' : 'jw'; tampilBahasa();
   }
   $('tabBahasa').addEventListener('click', function(e){
     var b = e.target.closest ? e.target.closest('button') : null;
@@ -382,7 +382,7 @@ a.btn2{text-align:center;text-decoration:none;font-size:1rem}
     var h = '<option value="">Tidak, tambah khutbah baru</option>';
     arr.forEach(function(k){
       h += '<option value="' + String(k.id).replace(/"/g,'&quot;') + '">' +
-           String(k.judul).replace(/</g,'&lt;') + ' (' + k.tanggal + ')</option>';
+           String(k.judul || k.judul_jw || '').replace(/</g,'&lt;') + ' (' + k.tanggal + ')</option>';
     });
     sel.innerHTML = h;
     sel.value = cur;
@@ -502,9 +502,11 @@ a.btn2{text-align:center;text-decoration:none;font-size:1rem}
     var isiJw = bersihkanNaskah(vals.jw.isi);
 
     if(!token()){ setStatus('Tempel token GitHub dulu di kotak paling atas.', 'err'); return; }
-    if(!judul){ setStatus('Judul Indonesia belum diisi. Versi Indonesia wajib, versi Jawa boleh dikosongkan.', 'err'); return; }
+    if((judul && !isi) || (!judul && isi)){ setStatus('Versi Indonesia: judul dan naskah harus diisi dua-duanya, atau kosongkan dua-duanya.', 'err'); return; }
+    if((judulJw && !isiJw) || (!judulJw && isiJw)){ setStatus('Versi Jawa: judul dan naskah harus diisi dua-duanya, atau kosongkan dua-duanya.', 'err'); return; }
+    if(!judul && !judulJw){ setStatus('Isi judul dan naskah, minimal untuk satu bahasa (Indonesia atau Jawa).', 'err'); return; }
     if(!tanggal){ setStatus('Tanggal belum diisi.', 'err'); return; }
-    if(!isi){ setStatus('Naskah Indonesia masih kosong. Versi Indonesia wajib, versi Jawa boleh dikosongkan.', 'err'); return; }
+    
 
     function terapkanJw(o){
       if(judulJw) o.judul_jw = judulJw; else delete o.judul_jw;
@@ -522,14 +524,14 @@ a.btn2{text-align:center;text-decoration:none;font-size:1rem}
         lama.judul = judul; lama.tanggal = tanggal; lama.tema = tema; lama.tempat = tempat; lama.isi = isi; terapkanJw(lama);
         return arr;
       }
-      var base = slug(judul) + '-' + tanggal, id = base, n = 2;
+      var base = slug(judul || judulJw) + '-' + tanggal, id = base, n = 2;
       var ada = function(x){ return arr.some(function(k){ return k.id === x; }); };
       while(ada(id)){ id = base + '-' + n; n++; }
       var baru = { id: id, judul: judul, tanggal: tanggal, tema: tema, tempat: tempat, isi: isi };
       terapkanJw(baru);
       arr.unshift(baru);
       return arr;
-    }, (sedangEdit ? 'Edit khutbah: ' : 'Tambah khutbah: ') + judul).then(function(arr){
+    }, (sedangEdit ? 'Edit khutbah: ' : 'Tambah khutbah: ') + (judul || judulJw)).then(function(arr){
       modeTambah();
       isiDaftar(arr);
       setStatus(sedangEdit ? 'Perubahan tersimpan. Tampil di arsip dalam 1-2 menit.' : 'Tersimpan. Khutbah akan muncul di arsip dalam 1-2 menit.', 'ok');
