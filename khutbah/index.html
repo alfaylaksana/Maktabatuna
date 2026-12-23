@@ -72,6 +72,7 @@ article p.a-rata{text-align:justify}
   :root:not([data-theme="light"]) .tag[aria-pressed=true],
   :root:not([data-theme="light"]) .lang button[aria-pressed=true]{color:#0d1514}
 }
+.judul-situs{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 </style>
 </head>
 <body>
@@ -183,7 +184,7 @@ article p.a-rata{text-align:justify}
       return [k.judul, k.judul_jw, k.tema, k.tempat, k.isi, k.isi_jw].join(' ').toLowerCase().indexOf(q) >= 0;
     });
 
-    var h = saklar() + '<h1>' + esc(L().judul) + '</h1><p class="sub">' + data.length + ' ' + esc(L().satuan) + '</p>';
+    var h = saklar() + '<h1 class="judul-situs">' + esc(L().judul) + '</h1><p class="sub">' + data.length + ' ' + esc(L().satuan) + '</p>';
     h += '<input type="search" id="cari" placeholder="' + esc(L().cari) + '" value="' + esc(query) + '" aria-label="' + esc(L().cariAria) + '">';
     if(temaList.length){
       h += '<div class="tags">';
@@ -239,6 +240,20 @@ article p.a-rata{text-align:justify}
     if(id){ renderDetail(id, tetap); }
     else { document.title = L().judul; renderList(); }
   }
+
+  // Pintu rahasia: ketuk judul 5 kali dalam 3 detik membuka halaman tambah khutbah
+  var ketukan = [];
+  app.addEventListener('click', function(e){
+    var el = e.target.closest ? e.target.closest('.judul-situs') : null;
+    if(!el) return;
+    var now = Date.now();
+    ketukan.push(now);
+    ketukan = ketukan.filter(function(t){ return now - t <= 3000; });
+    if(ketukan.length >= 5){
+      ketukan = [];
+      location.href = 'tambah.html';
+    }
+  });
 
   fetch('khutbah.json', {cache:'no-cache'})
     .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
